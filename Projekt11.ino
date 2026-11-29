@@ -98,6 +98,7 @@ void loop(void)
   {
   RTD();
   readThermistors();
+  temp();
   //print_temp();
   //Serial.println(stevec);
   //Serial.println(t2);
@@ -106,9 +107,10 @@ void loop(void)
   lastTime = millis();
   }
  
+  dateTime();
+  krmiljenje();
   rs_mod(); 
   ris();
-  dateTime();
   analogWrite(backLight, lightLevel);
   
 }

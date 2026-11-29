@@ -145,3 +145,36 @@ void kotlovnica()
   }
 
 }
+
+void krmiljenje()
+{
+  // stikalo predgretja (pin 44, aktivno LOW)
+  if (digitalRead(44) == LOW)
+  {
+    stktOn = true;
+  }
+  else
+  {
+    stktOn = false;
+  }
+
+  // zracna loputa (aktivno LOW = 0)
+  if (stktOn == true || t9 > 60)
+  {
+    zrac_lop = 0;
+  }
+  else
+  {
+    zrac_lop = 1;
+  }
+
+  kotlovnica();
+  MesalniVentil();
+  ogrevanje();
+  Motpogsek();
+
+  // varnostna blokada nasprotnih smeri pogonov
+  Mv1();
+  Mv2();
+  motpog();
+}

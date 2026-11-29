@@ -217,6 +217,9 @@ nextBtn.setPressedState(LOW);  // Indicate which state corresponds to a button p
 prevBtn.attach( PREV_PIN, INPUT ); 
 prevBtn.interval(5); // debounce interval in milliseconds
 prevBtn.setPressedState(LOW);  // Indicate which state corresponds to a button press
+bar = dov_t_dim / 5;
+bar1 = ventilator / 5;
+bar2 = P1 / 5;
 u8g2.begin();
 u8g2.enableUTF8Print();
 mui.begin(u8g2, fds_data, muif_list, sizeof(muif_list)/sizeof(muif_t));
@@ -256,107 +259,92 @@ void handle_events(void)
 uint8_t izpis=1;
 void ris()
 {
-   /* check whether the menu is active */
+  static uint8_t prevBar = 255;
+  static uint8_t prevBar1 = 255;
+  static uint8_t prevBar2 = 255;
+
+  if (prevBar == 255)
+  {
+    prevBar = bar;
+    prevBar1 = bar1;
+    prevBar2 = bar2;
+  }
+
+  check_events();
+
+  /* check whether the menu is active */
   if ( mui.isFormActive() )
   {
+    handle_events();
+
+    if (bar != prevBar)
+    {
+      dov_t_dim = Bar();
+      prevBar = bar;
+    }
+    if (bar1 != prevBar1)
+    {
+      ventilator = Bar1();
+      prevBar1 = bar1;
+    }
+    if (bar2 != prevBar2)
+    {
+      P1 = Bar2();
+      prevBar2 = bar2;
+    }
+
     /* if so, then draw the menu */
     if ( is_redraw )
     {
       u8g2.firstPage();
       do 
       {
-      check_events(); // check for button press with bounce2 library
-      mui.draw();
-      Mv1();
-      Mv2();
-      motpog();
-      dov_t_dim=Bar();
-      ventilator=Bar1();
-      P1=Bar2();
-      lightLevel = 168;
+        mui.draw();
       } while( u8g2.nextPage() );
+      lightLevel = 168;
       is_redraw = 0;
     }
-    check_events(); // check for button press with bounce2 library
-    handle_events(); 
-   
-    
+
+    /* da prekinitev gumbov med brskanjem po meniju ne pusti stevec == 0 */
+    noInterrupts();
+    stevec = 1;
+    interrupts();
+
     /* did the user deactivate the menu? If so, start the countdown */
-     izpis=number_input ;
+    izpis = number_input;
   }
-   else 
+  else 
   {
-  
-    /* menu not active: show countdown */
-    if (izpis<= 0 )
+    noInterrupts();
+    int currentPage = stevec;
+    interrupts();
+
+    /* menu not active: show countdown / screens */
+    if (currentPage <= 0)
     {
-    /* countdown reached 0: activate menu again */
-    /* The exit button has stored its location: restoreForm will */
-    /* activate MUI and will put focus on the ok button */
-    //mui.restoreForm();      
       mui.gotoForm(1, 0);
+      is_redraw = 1;
+      noInterrupts();
       stevec = 1;
+      interrupts();
     } 
     else 
     {
-      /* execute countdown */
+      izpis = currentPage;
+      lightLevel = 168;
       u8g2.setFont(u8g2_font_helvR08_tf);
       u8g2.firstPage();
-     do 
-     {
-       check_events(); 
-       handle_events(); 
-       izpis=stevec;
-       if(stevec == 1){temp1(),lightLevel = 168;}
-       else if(stevec == 2){temp2(),lightLevel = 168;}   
-       else if(stevec == 3){temp3(),lightLevel = 168;} 
-       else if(stevec == 4){ura(),lightLevel = 168;} 
-
-       time_t t = t10;  //unix timestamp
-       setTime(t);
-       unsigned long currentsecond = second();
-       if (currentsecond - prevsecond > 5) //3s
-       {  
-       prevsecond = currentsecond;
-       temp();
-       }
-       kotlovnica();
-       MesalniVentil();
-       ogrevanje();
-       Motpogsek();
-        //stikalo predgretja
-       if (digitalRead(44) == LOW )
-       {
-       stktOn=true;
-       
-       }
-       else
-       {
-       stktOn=false;
-       
-       }
-
-       //zracna loputa pin 33
-       if ( stktOn==true)
-       {
-       zrac_lop=0;
-       //Serial.println("loputa ON:");
-       }
-       else if (stktOn == false && t9 > 60 )
-       {
-       zrac_lop=0;
-       //Serial.println("loputa ON:");
-       }
-       else
-       {
-       zrac_lop=1; 
-       //Serial.print("loputa OFF:");
-       }
+      do 
+      {
+        if (currentPage == 1) { temp1(); }
+        else if (currentPage == 2) { temp2(); }
+        else if (currentPage == 3) { temp3(); }
+        else if (currentPage == 4) { ura(); }
       } while( u8g2.nextPage() ); 
     }     
   }
 }
- int8_t Bar()
+uint8_t Bar()
 {
   uint8_t a=bar * 5;
   //Serial.print("Dimnik:");
