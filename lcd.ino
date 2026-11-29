@@ -325,7 +325,6 @@ void ris()
        ogrevanje();
        Motpogsek();
         //stikalo predgretja
-       static boolean stktOn = false;
        if (digitalRead(44) == LOW )
        {
        stktOn=true;

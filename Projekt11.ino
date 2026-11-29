@@ -56,6 +56,8 @@ uint8_t mv_dim_tulj=1;
 uint8_t crp_obt=1;
 uint8_t zrac_lop=1;
 uint8_t ventilator=100;
+//stikalo predgretja
+boolean stktOn = false;
 //motorni pogon
 uint8_t P1=0;
 uint8_t S_on=1;

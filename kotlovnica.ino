@@ -1,6 +1,4 @@
 
- //stikalo predgretja
- static boolean stktOn = false;
  // data array for modbus network sharing
 
 
