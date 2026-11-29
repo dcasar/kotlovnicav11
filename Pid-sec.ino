@@ -46,16 +46,35 @@ void Motpogsek()
   Serial.print("Computed.  Output: ");
   Serial.println(Output);*/
   
+  if (isnan(t9) || isinf(t9))
+  {
+    S_on = 1;
+    S_off = 1;
+    if (myPID2.GetMode() == AUTOMATIC)
+    {
+      myPID2.SetMode(MANUAL);
+    }
+    windowStartTime2 = millis();
+    return;
+  }
+  if (myPID2.GetMode() == MANUAL)
+  {
+    Output2 = WindowSize2 / 2.0;
+    Input2 = t9;
+    myPID2.SetMode(AUTOMATIC);
+  }
+
  Input2 = t9;
  Setpoint2 = dov_t_dim;
  myPID2.Compute();
   //Heating PID Relay ON/OFF
-  if (millis() - windowStartTime2 > WindowSize2)
+  unsigned long now = millis();
+  while (now - windowStartTime2 >= (unsigned long)WindowSize2)
   { 
-  windowStartTime2 += WindowSize2;//time to shift the Relay Window
+    windowStartTime2 += WindowSize2;//time to shift the Relay Window
   }
-  if (Output2 > millis() - windowStartTime2 && t9 < Setpoint2 && zrac_lop==0) S_on =0; else S_on =1;
-  if (Output2 < millis() - windowStartTime2 && t9 > Setpoint2 && zrac_lop==0) S_off=0; else S_off=1;
+  if (Output2 > now - windowStartTime2 && t9 < Setpoint2 && zrac_lop==0) S_on =0; else S_on =1;
+  if (Output2 < now - windowStartTime2 && t9 > Setpoint2 && zrac_lop==0) S_off=0; else S_off=1;
   
   
 } 

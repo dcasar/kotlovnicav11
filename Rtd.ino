@@ -35,13 +35,16 @@ void rtd_setup()
 
 void RTD() 
 {
-  uint16_t rtd = max.readRTD();
- float C = (max.temperature(RNOMINAL, RREF));
-  t9=C;
- //int F = (32.0 + 1.8 * C);
-  //int C = (max.temperature(RNOMINAL, RREF))
-  //Serial.println("C = "); Serial.println(max.temperature(RNOMINAL, RREF));
-  //Serial.print("Smoker Temp = ");
-  //Serial.println( t9);  
-
+  float C = max.temperature(RNOMINAL, RREF);
+  uint8_t fault = max.readFault();
+  if (fault || isnan(C) || isinf(C) || C < -50.0f || C > 850.0f)
+  {
+    if (fault)
+    {
+      max.clearFault();
+    }
+    t9 = NAN;
+    return;
+  }
+  t9 = C;
 }

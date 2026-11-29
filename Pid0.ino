@@ -46,17 +46,36 @@ void MesalniVentil()
   Serial.print("Computed.  Output: ");
   Serial.println(Output);*/
   
+  if (isnan(t2) || isinf(t2))
+  {
+    mv1 = 1;
+    mv2 = 1;
+    if (myPID.GetMode() == AUTOMATIC)
+    {
+      myPID.SetMode(MANUAL);
+    }
+    windowStartTime = millis();
+    return;
+  }
+  if (myPID.GetMode() == MANUAL)
+  {
+    Output = WindowSize / 2.0;
+    Input = t2;
+    myPID.SetMode(AUTOMATIC);
+  }
+
   Input = t2;
   if(zrac_lop == 0){Setpoint = povrat;}
   else if(zrac_lop == 1){Setpoint = 20;}
   myPID.Compute();
   //Heating PID Relay ON/OFF
-  if (millis() - windowStartTime > WindowSize)
+  unsigned long now = millis();
+  while (now - windowStartTime >= (unsigned long)WindowSize)
   { 
-  windowStartTime += WindowSize;//time to shift the Relay Window
+    windowStartTime += WindowSize;//time to shift the Relay Window
   } 
 
-  if (Output > millis() - windowStartTime && Input>Setpoint) mv1=0; else mv1=1;
-  if (Output < millis() - windowStartTime && Input<Setpoint) mv2=0; else mv2=1;
+  if (Output > now - windowStartTime && Input>Setpoint) mv1=0; else mv1=1;
+  if (Output < now - windowStartTime && Input<Setpoint) mv2=0; else mv2=1;
   
 } 

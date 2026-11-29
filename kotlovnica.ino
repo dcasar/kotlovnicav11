@@ -107,7 +107,7 @@ void kotlovnica()
   crp_san=1;
   }
       //Motorni pogon peč1
-  if(stktOn == true && zrac_lop== 0)
+  if(stktOn == true && zrac_lop== 0 && !isnan(t9))
   {
   m=t9;
   if(m<100){m=100;}

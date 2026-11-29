@@ -34,17 +34,36 @@ void ogrevanje()
   Serial.print ("Setpoint: ");
   Serial.print (Setpoint1);
   Serial.println();*/
+  if (isnan(t4) || isinf(t4))
+  {
+    mv3 = 1;
+    mv4 = 1;
+    if (myPID1.GetMode() == AUTOMATIC)
+    {
+      myPID1.SetMode(MANUAL);
+    }
+    windowStartTime1 = millis();
+    return;
+  }
+  if (myPID1.GetMode() == MANUAL)
+  {
+    Output1 = WindowSize1 / 2.0;
+    Input1 = t4;
+    myPID1.SetMode(AUTOMATIC);
+  }
+
   Input1 = t4;
   Setpoint1 = t_dv_voda;
   myPID1.Compute();
   //Heating PID Relay ON/OFF
-  if (millis() - windowStartTime1 > WindowSize1)
+  unsigned long now = millis();
+  while (now - windowStartTime1 >= (unsigned long)WindowSize1)
   { 
     windowStartTime1 += WindowSize1;//time to shift the Relay Window
   } 
   
-  if (Output1 > millis() - windowStartTime1 && crp_rad == 0 && t4 < Setpoint1  ) mv3=0; else mv3=1;
+  if (Output1 > now - windowStartTime1 && crp_rad == 0 && t4 < Setpoint1  ) mv3=0; else mv3=1;
 
-  if (Output1 < millis() - windowStartTime1 && crp_rad == 0 && t4 > Setpoint1  ) mv4=0; else mv4=1;
+  if (Output1 < now - windowStartTime1 && crp_rad == 0 && t4 > Setpoint1  ) mv4=0; else mv4=1;
     
 }
