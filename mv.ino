@@ -15,3 +15,11 @@ void Mv2()
  mv4=1;
  } 
 }
+void motpog()
+{
+  if(S_on==0 && S_off==0)
+  {
+    S_on =1;
+    S_off=1;
+  }
+}

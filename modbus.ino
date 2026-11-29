@@ -15,7 +15,7 @@ unsigned long tempus;
  */
 void rs_setup()
 {
-  Serial2.begin(9600);
+  //Serial1.begin(9600);
   Serial.begin(9600);
   io_setup(); // I/O settings
   
@@ -60,22 +60,23 @@ void io_poll()
 
   
   // get digital inputs -> au16data[0]
-  bitWrite( au16data[0],0, mv1);
-  bitWrite( au16data[1],0, mv2);
-  bitWrite( au16data[2],0, mv3);
-  bitWrite( au16data[3],0, mv4);
-  bitWrite( au16data[4],0, crp_zal);
-  bitWrite( au16data[5],0, crp_tal_g);
-  bitWrite( au16data[6],0, crp_rad);
-  bitWrite( au16data[7],0, crp_san);
-  bitWrite( au16data[8],0, crp_obt);
-  bitWrite( au16data[9],0, zrac_lop);
-  bitWrite( au16data[10],0, crp_kol);
-  bitWrite( au16data[11],0, HUPA);
-  bitWrite( au16data[12],0, mv_dim_tulj);
-  au16data[13] = ventilator;
-  au16data[14] = P1;
-  au16data[15] = P2;
+  bitWrite( au16data[0],0, mv1);//38
+  bitWrite( au16data[1],0, mv2);//39
+  bitWrite( au16data[2],0, mv3);//40
+  bitWrite( au16data[3],0, mv4);//41
+  bitWrite( au16data[4],0, crp_zal);//26
+  bitWrite( au16data[5],0, crp_tal_g);//27
+  bitWrite( au16data[6],0, crp_rad);//28
+  bitWrite( au16data[7],0, crp_san);//29
+  bitWrite( au16data[8],0, crp_obt);//30
+  bitWrite( au16data[9],0, zrac_lop);//31
+  bitWrite( au16data[10],0, crp_kol);//32
+  bitWrite( au16data[11],0, mv_dim_tulj);//37
+  bitWrite( au16data[12],0, S_on);//36
+  bitWrite( au16data[13],0, S_off);//35
+  au16data[14] = ventilator;//10
+  au16data[15] = P1;//11
+  
 
   // diagnose communication
   //au16data[13] = slave.getInCnt();
@@ -104,15 +105,47 @@ void komande()
     Serial.println(au16data[9]);
     Serial.print("Crp-kol:");
     Serial.println(au16data[10]);
-    Serial.print("Hupa:");
-    Serial.println(au16data[11]);
     Serial.print("Mv-dim-tulj:");
-    Serial.println(au16data[12]);
-    Serial.print("Ventilator:");
+    Serial.println(au16data[11]);
+    Serial.print("MP_sek:");
+    Serial.print(au16data[12]);
     Serial.println(au16data[13]);
-    Serial.print("P1:");
+    Serial.print("Ventilator:");
     Serial.println(au16data[14]); 
-    Serial.print("P2:");
+    Serial.print("P1:");
     Serial.println(au16data[15]);
    
+}
+void Tmod()
+{
+  Serial.print("Kotel:"); 
+  Serial.println(au16data[0]);
+  Serial.print("Povr_vod:"); 
+  Serial.println(au16data[1]);
+  Serial.print("Zalogovnik:"); 
+  Serial.println(au16data[2]);
+  Serial.print("Dviz_vod:"); 
+  Serial.println(au16data[3]);
+  Serial.print("Sob_temp:"); 
+  Serial.println(au16data[4]);
+  Serial.print("San_zg:"); 
+  Serial.println(au16data[5]);
+  Serial.print("San_sp:"); 
+  Serial.println(au16data[6]);
+  Serial.print("Kolektor:"); 
+  Serial.println(au16data[7]);
+  Serial.print("Dimnik:"); 
+ Serial.println(au16data[8]);
+}
+void Tpmod()
+{
+  au16data[0] = t1;
+  au16data[1] = t2;
+  au16data[2] = t3;
+  au16data[3] = t4;
+  au16data[4] = t5;
+  au16data[5] = t6;
+  au16data[6] = t7;
+  au16data[7] = t8;
+  au16data[8] = t9;
 }

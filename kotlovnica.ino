@@ -2,65 +2,44 @@
  //stikalo predgretja
  static boolean stktOn = false;
  // data array for modbus network sharing
-double prejsna_t_dimnika=0;
 
-int b=0;
-int a=0;
+
+
+int m=0;
 int k=0;
-  void kotlovnica()
+
+void kotlovnica()
 { 
-  DateTime now = myRTC.now();
-  //STIKALO PREDGRETJA
-  if (digitalRead(47) == LOW )
+  time_t t = t10;  //unix timestamp
+  setTime(t);
+
+ 
+  //ventilator pin 46  
+  /*if (stktOn==true)
   {
-    stktOn=true;
+  ventilator=150;
+ 
   }
+  else if(stktOn==false && zrac_lop==0 )
+  {
+  d = (-20.5) * (t1) + 1895;  //80C - max(200) , 90C - min(70)
+  if(d<100)   { d=100;}
+  if(d>200) { d=200;}
+  ventilator=d;
+  //Serial.print("brez predgretja:");
+  //Serial.println(a);
+  } 
   else
   {
-    stktOn=false; 
-  }
-
-  //zracna loputa pin 33
-  if ( stktOn==true)
-  {
-    zrac_lop=0;
-  }
-  else if (stktOn == false && t8>40 && t1<100 )
-  {
-    zrac_lop=0;
-  }
-  else
-  {
-     zrac_lop=1; 
-  }
-
-     //ventilator pin 46
-    
-   if (stktOn==true  )
-      {
-        b = (-2.05) * ( t8) + 662,5;  //250C - max(200) , 300C - min(70)
-        if(b<70) { b=70;}
-        if(b>=200) { b=200;}
-        ventilator=b;
-        //Serial.print("z predgretjem: ");
-        //Serial.println(b);
-      }
-    else if(stktOn==false )
-     {
-         a = (-20.5) * (t1) + 1895;  //80C - max(200) , 90C - min(70)
-         if(a<70) { a=70;}
-         if(a>=200) { a=200;}
-          ventilator=a;
-        //Serial.print("brez predgretja");
-        //Serial.println(a);
-     }
-    
-     //crpalka zalogovnika  pin 31
- if (zrac_lop==0 && t1 >30 )
+  ventilator=100;
+  }*/
+  
+ //crpalka zalogovnika  pin 31
+ if (stktOn==true && t1 >30 )
   {
    crp_zal=0;
   }
-  else if ((zrac_lop == 1 && t1 > 40 )||(zrac_lop == 1 && t3 > 40))
+  else if (stktOn == false && zrac_lop == 0 )
   {
    crp_zal=0; 
   }
@@ -70,11 +49,11 @@ int k=0;
   }
       
       //crpalka dviznega voda pin 27
-  if (( zrac_lop == 0 && t2 > 65 && setTemp > t5)||(t1>95))
+  if (( crp_san ==1 && zrac_lop == 0 && t2 > 65 && setTemp > t5  )||(t1>90))
   {
    crp_rad=0;
   }
-  else if ((zrac_lop == 1 && t1 > 40 )||(zrac_lop == 1 && t3 > 40))
+  else if (zrac_lop == 1 && t3 > 25 && setTemp > t5 )
   { 
   crp_rad=0;
   }
@@ -83,21 +62,21 @@ int k=0;
    crp_rad=1;
   }
 
-     //crpalka talnega gretja pin 29
-  if (( zrac_lop == 0 &&  t2 > 66 && setTemp > t5)||(t1>95))
+  //crpalka talnega gretja pin 29
+  /*if (( zrac_lop == 0 &&  t2 > 66 && setTemp > t5)||(t1>90))
   { 
    crp_tal_g=0;
   }
-   else if ((zrac_lop == 1 && t1 > 40 )||(zrac_lop == 1 && t3 > 40))
+   else if (zrac_lop == 1 && t3 > 25 && setTemp > t5 )
   {
    crp_tal_g=0;
   }
   else
   {
    crp_tal_g=1;
-  }    
+  } */   
      //pretocna crpalka pin 35
-  if(now.hour()> 5 && now.hour() < 22 )
+  if(hour()> 5 && hour() < 22 )
   {
     //Serial.println("crp-ON");
     crp_obt=0;
@@ -108,7 +87,7 @@ int k=0;
    crp_obt=1;
   }
         // dnevna nocna temperatura
-  if (now.hour()> 5 && now.hour() < 24)
+  if (hour()> 5 && hour() < 24)
   {
   setTemp=sobna;
   }
@@ -117,11 +96,11 @@ int k=0;
   setTemp=nocna;
   }
       //sanitarna voda pin 37
-  if((zrac_lop == 0 && t2 >63 && t6 < sanitarna )||(t1>95))
+  if((zrac_lop == 0 && t2 >63 && t6 < sanitarna )||(t1>90))
   {
    crp_san=0;
   }
-  else if((zrac_lop == 1 && t6<sanitarna && t1 > 40 )||(zrac_lop == 1 && t6<sanitarna && t3 > 40))
+  else if(zrac_lop == 1 && t6 < sanitarna && t3 > 25 )
   {
   crp_san=0;
   }
@@ -130,47 +109,32 @@ int k=0;
   crp_san=1;
   }
       //Motorni pogon peč1
-  if(stktOn == true && t8 >30 )
+  if(stktOn == true && zrac_lop== 0)
   {
-  k=t8;
-  if(k<250) { k=250;}
-  if(k>=300) { k=300;}
-  P1=map(k,250,300,255,10);
+  m=t9;
+  if(m<100){m=100;}
+  if(m>150){m=150;}
+  P1=map(m,100,150,250,0);
   } 
-  else if(stktOn == false && t1 >30)
+  else if(stktOn == false && zrac_lop== 0  )
   {
   k=t1;
-  if(k<75) { k=75;}
-  if(k>=85) { k=85;}
-  P1=map(k,75,85,255,10);
+  if(k<70) { k=70;}
+  if(k>=80) { k=80;}
+  P1=map(k,70,80,250,0 );
   }
   else
   {
-    P1 = 0;
+    P1 = 0; 
   }
-    //Motorni pogon peč2
-  if(stktOn == false )
-  {
-   
-  }
-      //Mešalni ventil dimniške tuljave pin 42
-  if(zrac_lop == 0&& t1>60 )
+  //Mešalni ventil dimniške tuljave pin 42
+  if(zrac_lop == 0 && t1>70 )
   {
    mv_dim_tulj=0;
   }
   else
   {
    mv_dim_tulj=1;
-  }
-
-     // ALARM-HUPA pin 40
-  if (stktOn == true && t9>250)
-  {
-   HUPA =0;
-  }
-  else
-  {
-   HUPA=1;
   }
   //solarno 
    if ((t8-t7)>6)

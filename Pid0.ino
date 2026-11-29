@@ -7,10 +7,10 @@
 double Setpoint, Input, Output;
 
 //Specify the links and initial tuning parameters
-double Kp=2, Ki=5, Kd=1;
-PID myPID(&Input, &Output, &Setpoint, Kp, Ki, Kd,DIRECT);
+double Kp=5, Ki=20, Kd=1;
+PID myPID(&Input, &Output, &Setpoint, Kp, Ki, Kd,REVERSE);
 
-int WindowSize = 1000;
+int WindowSize = 3000;
 unsigned long windowStartTime;
 
 void pid_setup()
@@ -19,7 +19,7 @@ void pid_setup()
   mv2=1;
   Serial.begin(9600);
   windowStartTime = millis();
-  Setpoint = povrat;
+  Setpoint =povrat;
   myPID.SetOutputLimits(0,WindowSize);
 
   //turn the PID on
@@ -46,46 +46,17 @@ void MesalniVentil()
   Serial.print("Computed.  Output: ");
   Serial.println(Output);*/
   
- Input = t2;
- if(zrac_lop == 0){Setpoint = povrat;}
- else if(zrac_lop == 1){Setpoint = 20;}
- myPID.Compute();
+  Input = t2;
+  if(zrac_lop == 0){Setpoint = povrat;}
+  else if(zrac_lop == 1){Setpoint = 20;}
+  myPID.Compute();
   //Heating PID Relay ON/OFF
   if (millis() - windowStartTime > WindowSize)
   { 
   windowStartTime += WindowSize;//time to shift the Relay Window
   } 
-  
-  if (Output < millis() - windowStartTime)
-  {
-    if(t2>Setpoint)
-    {
-   // Serial.println("MV1 Heat Off");
-     mv1=0;
-     mv2=1; 
-    }
-    else if(t2<Setpoint)
-    {
-    //Serial.println("MV1 Heat On");
-     mv1=1;
-     mv2=0;
-    }
 
-    
-  }
-  else 
-  { 
-    if(Output == WindowSize)
-    {
-     mv1=0;
-     mv2=1;
-    }
-    else
-    {
-     mv1=1;
-     mv2=1;
-    }
-   
-  }
- 
-}
+  if (Output > millis() - windowStartTime && Input>Setpoint) mv1=0; else mv1=1;
+  if (Output < millis() - windowStartTime && Input<Setpoint) mv2=0; else mv2=1;
+  
+} 

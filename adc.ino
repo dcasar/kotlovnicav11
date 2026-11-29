@@ -1,4 +1,7 @@
-#define st_vzor 5
+
+const char DEGREE_SYMBOL[] = { 0xB0, '\0' };
+
+#define st_vzor 3
 int vzor[st_vzor];
 int vzor1[st_vzor];
 int vzor2[st_vzor];
@@ -7,100 +10,144 @@ int vzor4[st_vzor];
 int vzor5[st_vzor];
 int vzor6[st_vzor];
 int vzor7[st_vzor];
-const char DEGREE_SYMBOL[] = { 0xB0, '\0' };
 
 void temp1()
-{ 
-  u8g2.drawFrame(0,0,128,16);         
-  u8g2.drawFrame(0,16,128,16); 
-  u8g2.drawFrame(0,32,128,16);                   
-  
-  u8g2.drawStr( 5, 13, "Kotel:");   
-  u8g2.drawStr( 80, 13, kotel);   
-  u8g2.drawUTF8(110, 13, DEGREE_SYMBOL);
-  u8g2.drawUTF8(115, 13, "C");
+{
+  time_t t = t10;  //unix timestamp
+  setTime(t);
+  //u8g2.clearBuffer();          // clear the internal memory
+  //u8g2.setFont(u8g2_font_profont15_tf);   // choose a suitable font
 
-  u8g2.drawStr( 5, 29, "Povr-vod:");   
-  u8g2.drawStr( 80, 29, povr_vod);   
-  u8g2.drawUTF8(110, 29, DEGREE_SYMBOL);
-  u8g2.drawUTF8(115, 29, "C");
-
-  u8g2.drawStr( 5, 45, "Zalogovnik:");   
-  u8g2.drawStr( 80, 45, zalogovnik);   
-  u8g2.drawUTF8(110, 45, DEGREE_SYMBOL);
-  u8g2.drawUTF8(115, 45, "C");
-
-}
-void temp2()
-{ 
   u8g2.drawFrame(0,0,128,16);         
   u8g2.drawFrame(0,16,128,16); 
   u8g2.drawFrame(0,32,128,16);         
-            
-  u8g2.drawStr( 5, 13, "Dviz_vod:");   
-  u8g2.drawStr( 80, 13, dviz_vod);   
-  u8g2.drawUTF8(110, 13, DEGREE_SYMBOL);
-  u8g2.drawUTF8(115, 13, "C");
+  u8g2.drawFrame(0,48,128,16); 
 
-  u8g2.drawStr( 5, 29, "Sob_temp:");   
-  u8g2.drawStr( 80, 29, sob_temp);   
+  u8g2.setCursor(5,13);    
+  u8g2.print ("Time:"); 
+  u8g2.setCursor(50,13);
+  u8g2.print(hour(), DEC); 
+  u8g2.print(':');
+  u8g2.print(minute(), DEC);
+  u8g2.print(':');
+  u8g2.print(second(), DEC);
+
+  u8g2.drawStr( 5, 29, "Kotel:");   
+  u8g2.drawStr( 78, 29, kotel);   
   u8g2.drawUTF8(110, 29, DEGREE_SYMBOL);
   u8g2.drawUTF8(115, 29, "C");
 
-  u8g2.drawStr( 5, 45, "San_zg:");   
-  u8g2.drawStr( 80, 45, san_zg);   
-  u8g2.drawUTF8(110, 45, DEGREE_SYMBOL);
-  u8g2.drawUTF8(115, 45, "C");  
-
-}
-void temp3()
-{ 
-
-  u8g2.drawFrame(0,0,128,16);         
-  u8g2.drawFrame(0,16,128,16); 
-  u8g2.drawFrame(0,32,128,16);                   
-  
-  u8g2.drawStr( 5, 13, " San_sp:");   
-  u8g2.drawStr( 80, 13,  san_sp);   
-  u8g2.drawUTF8(110, 13, DEGREE_SYMBOL);
-  u8g2.drawUTF8(115, 13, "C");
-
-  u8g2.drawStr( 5, 29, " Kolektor:");   
-  u8g2.drawStr( 80, 29, kolektor);   
-  u8g2.drawUTF8(110, 29, DEGREE_SYMBOL);
-  u8g2.drawUTF8(115, 29, "C");
-
-  u8g2.drawStr( 5, 45, "Dimnik:");   
-  u8g2.drawStr( 80, 45, dimnik);   
+  u8g2.drawStr( 5, 45, "Povr_vod:");   
+  u8g2.drawStr( 78, 45,povr_vod);   
   u8g2.drawUTF8(110, 45, DEGREE_SYMBOL);
   u8g2.drawUTF8(115, 45, "C");
 
+  u8g2.drawStr( 5, 61, "Zalogov:");   
+  u8g2.drawStr( 78, 61, zalogovnik);   
+  u8g2.drawUTF8(110, 61, DEGREE_SYMBOL);
+  u8g2.drawUTF8(115, 61, "C");
+}
+void temp2()
+{
+  time_t t = t10;  //unix timestamp
+  setTime(t);
+ // u8g2.clearBuffer();          // clear the internal memory
+  //u8g2.setFont(u8g2_font_profont15_tf);   // choose a suitable font
+
+  u8g2.drawFrame(0,0,128,16);         
+  u8g2.drawFrame(0,16,128,16); 
+  u8g2.drawFrame(0,32,128,16);         
+  u8g2.drawFrame(0,48,128,16);
+
+  u8g2.setCursor(5,13);    
+  u8g2.print ("Time:"); 
+  u8g2.setCursor(50,13);
+  u8g2.print(hour(), DEC); 
+  u8g2.print(':');
+  u8g2.print(minute(), DEC);
+  u8g2.print(':');
+  u8g2.print(second(), DEC);
+
+  u8g2.drawStr( 5, 29, "Dviz_vod:");   
+  u8g2.drawStr( 78, 29, dviz_vod);   
+  u8g2.drawUTF8(110, 29, DEGREE_SYMBOL);
+  u8g2.drawUTF8(115, 29, "C");
+
+  u8g2.drawStr( 5, 45, "Sob_temp:");   
+  u8g2.drawStr( 78, 45,sob_temp);   
+  u8g2.drawUTF8(110, 45, DEGREE_SYMBOL);
+  u8g2.drawUTF8(115, 45, "C");
+
+  u8g2.drawStr( 5, 61, "San_zg:");   
+  u8g2.drawStr( 78, 61, san_zg);   
+  u8g2.drawUTF8(110, 61, DEGREE_SYMBOL);
+  u8g2.drawUTF8(115, 61, "C");
+}
+void temp3()
+{ 
+  time_t t = t10; //unix timestamp
+  setTime(t);
+  //u8g2.clearBuffer();          // clear the internal memory
+  //u8g2.setFont(u8g2_font_profont15_tf);   // choose a suitable font
+
+  u8g2.drawFrame(0,0,128,16);         
+  u8g2.drawFrame(0,16,128,16); 
+  u8g2.drawFrame(0,32,128,16);         
+  u8g2.drawFrame(0,48,128,16); 
+ 
+  u8g2.setCursor(5,13);    
+  u8g2.print ("Time:"); 
+  u8g2.setCursor(50,13);
+  u8g2.print(hour(), DEC); 
+  u8g2.print(':');
+  u8g2.print(minute(), DEC);
+  u8g2.print(':');
+  u8g2.print(second(), DEC);
+
+  u8g2.drawStr( 5, 29, "San_sp:");   
+  u8g2.drawStr( 78, 29, san_sp);   
+  u8g2.drawUTF8(110, 29, DEGREE_SYMBOL);
+  u8g2.drawUTF8(115, 29, "C");
+
+  u8g2.drawStr( 5, 45, "Kolektor:");   
+  u8g2.drawStr( 78, 45,kolektor);   
+  u8g2.drawUTF8(110, 45, DEGREE_SYMBOL);
+  u8g2.drawUTF8(115, 45, "C");
+
+  u8g2.drawStr( 5, 61, "Dimnik:");   
+  u8g2.drawStr( 78, 61, dimnik);   
+  u8g2.drawUTF8(110, 61, DEGREE_SYMBOL);
+  u8g2.drawUTF8(115, 61, "C");
 }
 void temp()
 {
-  float t = t1;
-  dtostrf(t, 3, 1, kotel);
+  //float t = t1;
+  dtostrf(t1, 3, 1, kotel);
 
-  float h = t2;
-  dtostrf(h, 3, 1, povr_vod);
+  //float h = t2;
+  dtostrf(t2, 3, 1, povr_vod);
 
-  float c = t3;
-  dtostrf(c, 3, 1, zalogovnik);
+  //float c = t3;
+  dtostrf(t3, 3, 1, zalogovnik);
 
-  float d = t4;
-  dtostrf(d, 3, 1, dviz_vod);
+  //float d = t4;
+  dtostrf(t4, 3, 1, dviz_vod);
 
-  float e = t5;
-  dtostrf(e, 3, 1, sob_temp);
+  //float e = t5;
+  dtostrf(t5, 3, 1, sob_temp);
 
-  float f = t6;
-  dtostrf(f, 3, 1, san_zg);
+  //float f = t6;
+  dtostrf(t6, 3, 1, san_zg);
 
-  float j = t7;
-  dtostrf(j, 3, 1, san_sp);
+  //float j = t7;
+  dtostrf(t7, 3, 1, san_sp);
 
-  float i = t8;
-  dtostrf(i, 3, 1, kolektor);
+  //float i = t8;
+  dtostrf(t8, 3, 1, kolektor);
+
+    
+  //float g = t9;
+  dtostrf(t9, 3, 1, dimnik);
 
 }
 void print_temp()
@@ -121,7 +168,9 @@ void print_temp()
   Serial.println(t7);
   Serial.print("Kolektor:"); 
   Serial.println(t8);
-  delay(800);
+  Serial.print("Dimnik:"); 
+  Serial.println(t9);
+ 
 }
 void adcinit()
 {
@@ -130,7 +179,6 @@ void adcinit()
 	ADCSRA |= (1<<ADIE);
 	ADCSRA |= (1<<ADEN);
 }
-
 int adcread(char channel)
 {
 	/* set input channel to read */
@@ -145,7 +193,6 @@ int adcread(char channel)
 	/* Return ADC word */
   return ADCW;
 }
-
 float getT1()
 {
   uint8_t i;
@@ -402,7 +449,6 @@ float getT8()
 	
 	return steinhart;
 }
-
 ISR(ADC_vect)
 {
   switch (ADMUX)
@@ -461,8 +507,4 @@ ISR(ADC_vect)
   }
  ADCSRA |=( 1<<ADSC);
 }
- 
-
-
-
 

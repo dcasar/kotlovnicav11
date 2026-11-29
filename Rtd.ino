@@ -17,7 +17,7 @@
 
 
 // Use software SPI: CS, DI, DO, CLK
-Adafruit_MAX31865 max = Adafruit_MAX31865(53, 51, 50, 52);
+Adafruit_MAX31865 max = Adafruit_MAX31865(50, 51, 52, 53);
 // use hardware SPI, just pass in the CS pin
 //Adafruit_MAX31865 max = Adafruit_MAX31865(10);
 
@@ -38,11 +38,10 @@ void RTD()
   uint16_t rtd = max.readRTD();
  float C = (max.temperature(RNOMINAL, RREF));
   t9=C;
-  //int F = (32.0 + 1.8 * C);
+ //int F = (32.0 + 1.8 * C);
   //int C = (max.temperature(RNOMINAL, RREF))
   //Serial.println("C = "); Serial.println(max.temperature(RNOMINAL, RREF));
   //Serial.print("Smoker Temp = ");
   //Serial.println( t9);  
-  float g = t9;
-  dtostrf(g, 3, 1, dimnik);
+
 }

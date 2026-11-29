@@ -2,8 +2,8 @@
 
 // To which pins are the buttons connected? 
 #define SELECT_PIN 45
-#define NEXT_PIN 44
-#define PREV_PIN 46
+#define NEXT_PIN 3
+#define PREV_PIN 19
 
 
 // U8g2 User Interface
@@ -14,9 +14,11 @@ Bounce2::Button selectBtn = Bounce2::Button();
 Bounce2::Button nextBtn = Bounce2::Button();
 Bounce2::Button prevBtn = Bounce2::Button();
 
-uint8_t number_input = 1;       // variable where the user can input a number between 0 and 9
+uint8_t number_input = 3;       // variable where the user can input a number between 0 and 9
 uint8_t exit_code= 0;
-
+uint8_t bar;
+uint8_t bar1;
+uint8_t bar2;
 
 uint8_t mui_hrule(mui_t *ui, uint8_t msg) 
 {
@@ -27,7 +29,8 @@ uint8_t mui_hrule(mui_t *ui, uint8_t msg)
   return 0;
 }
 
-muif_t muif_list[] = {
+muif_t muif_list[] = 
+{
   MUIF_U8G2_FONT_STYLE(0, u8g2_font_helvR08_tr),        /* regular font */
   MUIF_U8G2_FONT_STYLE(1, u8g2_font_helvB08_tr),        /* bold font */
 
@@ -44,13 +47,13 @@ muif_t muif_list[] = {
   MUIF_BUTTON("GC", mui_u8g2_goto_form_w1_pi),
 
   /* nastavitve*/
-  MUIF_U8G2_U8_MIN_MAX("NV", &sobna, 0, 30, mui_u8g2_u8_min_max_wm_mud_pi),        
-  MUIF_U8G2_U8_MIN_MAX ("NZ", &povrat, 0, 80, mui_u8g2_u8_min_max_wm_mud_pi),
-  MUIF_U8G2_U8_MIN_MAX ("NU", &dov_t_dim, 0, 250, mui_u8g2_u8_min_max_wm_mud_pi),
-  MUIF_U8G2_U8_MIN_MAX ("NA", &sanitarna, 0, 80, mui_u8g2_u8_min_max_wm_mud_pi),
+  MUIF_U8G2_U8_MIN_MAX("NV", &sobna, 15, 30, mui_u8g2_u8_min_max_wm_mud_pi),        
+  MUIF_U8G2_U8_MIN_MAX ("NZ", &povrat, 50, 80, mui_u8g2_u8_min_max_wm_mud_pi),
+  MUIF_U8G2_U8_MIN_MAX_STEP("NU",&bar,40,50, 1,MUI_MMS_SHOW_VALUE, mui_u8g2_u8_bar_wm_mud_pi),
+  MUIF_U8G2_U8_MIN_MAX ("NA", &sanitarna, 30, 80, mui_u8g2_u8_min_max_wm_mud_pi),
 
-  MUIF_U8G2_U8_MIN_MAX ("NB", &t_dv_voda, 0, 80, mui_u8g2_u8_min_max_wm_mud_pi),
-  MUIF_U8G2_U8_MIN_MAX ("ND", &nocna, 0, 30, mui_u8g2_u8_min_max_wm_mud_pi),
+  MUIF_U8G2_U8_MIN_MAX ("NB", &t_dv_voda, 40, 80, mui_u8g2_u8_min_max_wm_mud_pi),
+  MUIF_U8G2_U8_MIN_MAX ("ND", &nocna, 10, 30, mui_u8g2_u8_min_max_wm_mud_pi),
 
     /*rocno krmiljenje */
   MUIF_U8G2_U8_MIN_MAX ("RV", &crp_zal, 0, 1, mui_u8g2_u8_min_max_wm_mud_pi),
@@ -61,12 +64,12 @@ muif_t muif_list[] = {
   MUIF_U8G2_U8_MIN_MAX ("KV", &crp_obt, 0, 1, mui_u8g2_u8_min_max_wm_mud_pi),
   MUIF_U8G2_U8_MIN_MAX ("KZ", &zrac_lop, 0, 1, mui_u8g2_u8_min_max_wm_mud_pi),
   MUIF_U8G2_U8_MIN_MAX ("KU", &crp_kol, 0, 1, mui_u8g2_u8_min_max_wm_mud_pi),            
-  MUIF_U8G2_U8_MIN_MAX ("KA", &HUPA, 0, 1, mui_u8g2_u8_min_max_wm_mud_pi), 
+  MUIF_U8G2_U8_MIN_MAX ("KA", &mv_dim_tulj, 0, 1, mui_u8g2_u8_min_max_wm_mud_pi), 
 
-  MUIF_U8G2_U8_MIN_MAX ("DV", &ventilator, 70, 200, mui_u8g2_u8_min_max_wm_mud_pi),
-  MUIF_U8G2_U8_MIN_MAX ("DU", &P1, 0, 255, mui_u8g2_u8_min_max_wm_mud_pi),
-  MUIF_U8G2_U8_MIN_MAX ("DA", &P2, 0, 255, mui_u8g2_u8_min_max_wm_mud_pi),
-  MUIF_U8G2_U8_MIN_MAX ("DZ", &mv_dim_tulj, 0, 1, mui_u8g2_u8_min_max_wm_mud_pi),
+  MUIF_U8G2_U8_MIN_MAX_STEP("DV", &bar1, 16,40, 2,MUI_MMS_SHOW_VALUE, mui_u8g2_u8_bar_wm_mud_pi),
+  MUIF_U8G2_U8_MIN_MAX_STEP("DU", &bar2, 1,49, 2,MUI_MMS_SHOW_VALUE, mui_u8g2_u8_bar_wm_mud_pi),
+  MUIF_U8G2_U8_MIN_MAX ("DA", &S_on, 0,  1, mui_u8g2_u8_min_max_wm_mud_pi),
+  MUIF_U8G2_U8_MIN_MAX ("DZ", &S_off, 0, 1, mui_u8g2_u8_min_max_wm_mud_pi),
 
   MUIF_U8G2_U8_MIN_MAX ("MV", &mv1, 0, 1, mui_u8g2_u8_min_max_wm_mud_pi),
   MUIF_U8G2_U8_MIN_MAX ("MZ", &mv2, 0, 1, mui_u8g2_u8_min_max_wm_mud_pi),
@@ -80,23 +83,23 @@ muif_t muif_list[] = {
   MUIF_LABEL(mui_u8g2_draw_text),
   /* a button for the menu... */
   MUIF_BUTTON("GO", mui_u8g2_btn_goto_wm_fi),  
-  MUIF_EXECUTE_ON_SELECT_BUTTON("GO", mui_u8g2_btn_goto_wm_fi)  };
+  MUIF_EXECUTE_ON_SELECT_BUTTON("GO", mui_u8g2_btn_goto_wm_fi)  
+};
 
-  fds_t fds_data[] = 
-
+fds_t fds_data[] = 
 MUI_FORM(1)
 MUI_STYLE(1)
 MUI_LABEL(5, 8, "Kotlovnica")
 MUI_STYLE(0)
 MUI_XY("HR", 0,11)
 MUI_DATA("GP", 
-    MUI_10 "Nastavitve1|"
-    MUI_12 "Nastavitve2|"
-    MUI_14 "Crpalke1|"
-    MUI_16 "Crpalke2|"
-    MUI_17 "Mot_pog|"
-    MUI_18 "Mesalni ventil|"
-    MUI_20 "URA|" )
+MUI_10 "Nastavitve1|"
+MUI_12 "Nastavitve2|"
+MUI_14 "Crpalke1|"
+MUI_16 "Crpalke2|"
+MUI_17 "Mot_pog|"
+MUI_18 "Mesalni ventil|"
+MUI_20 "URA|" )
 MUI_XYA("GC", 5, 24, 0) 
 MUI_XYA("GC", 5, 36, 1)
 MUI_XYA("GC", 5, 48, 2)
@@ -108,13 +111,13 @@ MUI_STYLE(1)
 MUI_LABEL(5, 8, "Nastavitve")
 MUI_XY("HR", 0,11)
 MUI_STYLE(0)
-MUI_LABEL(5,23, "Sob-temp:")
-MUI_LABEL(5,36, "Povratek:")
+MUI_LABEL(5,23, "Sob-temp :")
+MUI_LABEL(5,36, "Povratek :")
 MUI_LABEL(5,49, "Dov-t-dim:")
 MUI_LABEL(5,62, "Sanitarna:")
 MUI_XY("NV", 65, 23)
 MUI_XY("NZ", 65, 36)
-MUI_XY("NU", 65, 49)
+MUI_XY("NU", 60, 49)
 MUI_XY("NA", 65, 62)
 MUI_XYAT("GO", 114, 60, 1, " Ok ")
 
@@ -153,7 +156,7 @@ MUI_STYLE(0)
 MUI_LABEL(5,23, "Crp-obtoc:")
 MUI_LABEL(5,36, "Zrac-lopu:")
 MUI_LABEL(5,49, "Crp-kolek:")
-MUI_LABEL(5,62, "HUPA:")
+MUI_LABEL(5,62, "Mv-dim_t :")
 MUI_XY("KV", 60, 23)
 MUI_XY("KZ", 60, 36)
 MUI_XY("KU", 60, 49)
@@ -166,11 +169,11 @@ MUI_LABEL(5, 8, "Manual")
 MUI_XY("HR", 0,11)
 MUI_STYLE(0)
 MUI_LABEL(5,23, "Ventilat:")
-MUI_LABEL(5,36, "P1:")
-MUI_LABEL(5,49, "P2:")
-MUI_LABEL(5,62, "Mv-dim_t:")
-MUI_XY("DV", 65, 23)
-MUI_XY("DU", 65, 36)
+MUI_LABEL(5,36, "P1      :")
+MUI_LABEL(5,49, "P_on    :")
+MUI_LABEL(5,62, "P_off   :")
+MUI_XY("DV", 60, 23)
+MUI_XY("DU", 60, 36)
 MUI_XY("DA", 65, 49)
 MUI_XY("DZ", 65, 62)
 MUI_XYAT("GO", 114, 60, 1, " Ok ")
@@ -203,53 +206,50 @@ uint8_t is_redraw = 1;
 
 void btn_setup()
 {
-  selectBtn.attach( SELECT_PIN, INPUT_PULLUP ); 
-  selectBtn.interval(5); // debounce interval in milliseconds
-  selectBtn.setPressedState(LOW);  // Indicate which state corresponds to a button press
+selectBtn.attach( SELECT_PIN, INPUT ); 
+selectBtn.interval(5); // debounce interval in milliseconds
+selectBtn.setPressedState(LOW);  // Indicate which state corresponds to a button press
   
-  nextBtn.attach( NEXT_PIN, INPUT_PULLUP ); 
-  nextBtn.interval(5); // debounce interval in milliseconds
-  nextBtn.setPressedState(LOW);  // Indicate which state corresponds to a button press
+nextBtn.attach( NEXT_PIN, INPUT ); 
+nextBtn.interval(5); // debounce interval in milliseconds
+nextBtn.setPressedState(LOW);  // Indicate which state corresponds to a button press
 
-  prevBtn.attach( PREV_PIN, INPUT_PULLUP ); 
-  prevBtn.interval(5); // debounce interval in milliseconds
-  prevBtn.setPressedState(LOW);  // Indicate which state corresponds to a button press
-  
-  u8g2.begin();
-  u8g2.enableUTF8Print();
-  mui.begin(u8g2, fds_data, muif_list, sizeof(muif_list)/sizeof(muif_t));
-  mui.gotoForm(/* form_id= */ 1, /* initial_cursor_position= */ 0);
+prevBtn.attach( PREV_PIN, INPUT ); 
+prevBtn.interval(5); // debounce interval in milliseconds
+prevBtn.setPressedState(LOW);  // Indicate which state corresponds to a button press
+u8g2.begin();
+u8g2.enableUTF8Print();
+mui.begin(u8g2, fds_data, muif_list, sizeof(muif_list)/sizeof(muif_t));
+mui.gotoForm(/* form_id= */ 1, /* initial_cursor_position= */ 0);
 }
 
 
 void check_events(void) 
 {
-  selectBtn.update();
-  nextBtn.update();
-  prevBtn.update();
+selectBtn.update();
+nextBtn.update();
+prevBtn.update();
 }
 
 void handle_events(void) 
 {
   // 0 = not pushed, 1 = pushed  
-  if ( selectBtn.pressed() ) 
+  if ( selectBtn.pressed() )  
   {
-    mui.sendSelect();
-    is_redraw = 1;
-    
-    
+  mui.sendSelect();
+  is_redraw = 1;  
   } 
-  else if ( nextBtn.pressed() ) 
+  else if ( nextBtn.pressed() )   
   {
-    mui.nextField();
-    is_redraw = 1;
-    
+  mui.nextField();
+  is_redraw = 1; 
+ 
   }
-  else if ( prevBtn.pressed() )
+  else if ( prevBtn.pressed() ) 
   {
-    mui.prevField();
-    is_redraw = 1;
-    
+  mui.prevField();
+  is_redraw = 1;
+  
   }    
 }
 
@@ -265,10 +265,14 @@ void ris()
       u8g2.firstPage();
       do 
       {
-      //check_events(); // check for button press with bounce2 library
+      check_events(); // check for button press with bounce2 library
       mui.draw();
       Mv1();
       Mv2();
+      motpog();
+      dov_t_dim=Bar();
+      ventilator=Bar1();
+      P1=Bar2();
       lightLevel = 168;
       } while( u8g2.nextPage() );
       is_redraw = 0;
@@ -284,12 +288,12 @@ void ris()
   {
   
     /* menu not active: show countdown */
-     if (izpis<= 0 )
+    if (izpis<= 0 )
     {
-      /* countdown reached 0: activate menu again */
-      /* The exit button has stored its location: restoreForm will */
-      /* activate MUI and will put focus on the ok button */
-      //mui.restoreForm();      
+    /* countdown reached 0: activate menu again */
+    /* The exit button has stored its location: restoreForm will */
+    /* activate MUI and will put focus on the ok button */
+    //mui.restoreForm();      
       mui.gotoForm(1, 0);
       stevec = 1;
     } 
@@ -298,64 +302,80 @@ void ris()
       /* execute countdown */
       u8g2.setFont(u8g2_font_helvR08_tf);
       u8g2.firstPage();
-      do 
+     do 
      {
-      
-      izpis=stevec;
-      if(stevec == 1)
-      {
-      temp1();
-      lightLevel = 168;
-      }
-      else if(stevec == 2)
-      {
-      temp2(); 
-      lightLevel = 168;
-      }  
-      else if(stevec == 3)
-      {
-      temp3();
-      lightLevel = 168;
-      } 
-      else if(stevec == 4)
-      {
-      lightLevel = 0;
-      }
-      else if(stevec == 5)
-      {
-      ura();
-      lightLevel = 168;
-      }
-      DateTime now = myRTC.now();
-      unsigned long currentsecond = now.second();
-      if (currentsecond - prevsecond > 5) //3s
-      {  
-      prevsecond = currentsecond;
-      prejsna_t_dimnika=t7;
-      temp();
-      MesalniVentil();
-      ogrevanje();
-      kotlovnica();
-      }
-      /*
-      unsigned long currentMillis = millis();
-      if (currentMillis - previousMillis >  1000  ) //5s
-      {
-      previousMillis = currentMillis; 
-        
-      //print_temp();
-      //Serial.println(t6);
+       check_events(); 
+       handle_events(); 
+       izpis=stevec;
+       if(stevec == 1){temp1(),lightLevel = 168;}
+       else if(stevec == 2){temp2(),lightLevel = 168;}   
+       else if(stevec == 3){temp3(),lightLevel = 168;} 
+       else if(stevec == 4){ura(),lightLevel = 168;} 
 
-      }
-      */
-      } while( u8g2.nextPage() );
-     
-    } 
-      
+       time_t t = t10;  //unix timestamp
+       setTime(t);
+       unsigned long currentsecond = second();
+       if (currentsecond - prevsecond > 5) //3s
+       {  
+       prevsecond = currentsecond;
+       temp();
+       }
+       kotlovnica();
+       MesalniVentil();
+       ogrevanje();
+       Motpogsek();
+        //stikalo predgretja
+       static boolean stktOn = false;
+       if (digitalRead(44) == LOW )
+       {
+       stktOn=true;
+       
+       }
+       else
+       {
+       stktOn=false;
+       
+       }
+
+       //zracna loputa pin 33
+       if ( stktOn==true)
+       {
+       zrac_lop=0;
+       //Serial.println("loputa ON:");
+       }
+       else if (stktOn == false && t9 > 60 )
+       {
+       zrac_lop=0;
+       //Serial.println("loputa ON:");
+       }
+       else
+       {
+       zrac_lop=1; 
+       //Serial.print("loputa OFF:");
+       }
+      } while( u8g2.nextPage() ); 
+    }     
   }
-
-
-
 }
-
+ int8_t Bar()
+{
+  uint8_t a=bar * 5;
+  //Serial.print("Dimnik:");
+  //Serial.println(dov_t_dim);
+  return a;
+}
+uint8_t Bar1()
+{
+  uint8_t b=bar1 * 5;
+  //Serial.print("Ventilator:");
+  //Serial.println(ventilator);
+  return b;
+}
+uint8_t Bar2()
+{
+  uint8_t c=bar2 * 5;
+  //Serial.print("Mot_pog:");
+  //Serial.println(P1);
+  return c;
+}
 
