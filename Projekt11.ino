@@ -21,7 +21,7 @@ unsigned long timerDelay = 3000;
 float t1,t2,t3,t4,t5,t6,t7,t8,t9;
 unsigned long t10;
 time_t t;
-volatile int stevec = 1;
+int stevec = 1;
 int backLight = 12; // LCD Panel Backlight LED connected to digital pin 10
 int lightLevel = 168;// Initialise light quite dull
 
@@ -76,8 +76,6 @@ void setup()
 Serial.begin(9600);
 pinMode(12,OUTPUT);
 pinMode(44,INPUT);
-attachInterrupt(digitalPinToInterrupt(3),gumbGorRis,RISING);
-attachInterrupt(digitalPinToInterrupt(19),gumbDolRis,RISING);
 btn_setup();
 mui.leaveForm();
 rs_setup();
@@ -114,17 +112,6 @@ void loop(void)
   analogWrite(backLight, lightLevel);
   
 }
-void gumbGorRis()
-{
-if (stevec < 4)stevec++; else stevec = 0; 
-} 
-void gumbDolRis()
-{
-if (stevec > 0)stevec--; else stevec = 4; 
-}
-
-
-
 
 
 

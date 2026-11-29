@@ -305,28 +305,32 @@ void ris()
       is_redraw = 0;
     }
 
-    /* da prekinitev gumbov med brskanjem po meniju ne pusti stevec == 0 */
-    noInterrupts();
+    /* med brskanjem po meniju ohranjamo stevec == 1 */
     stevec = 1;
-    interrupts();
 
     /* did the user deactivate the menu? If so, start the countdown */
     izpis = number_input;
   }
   else 
   {
-    noInterrupts();
-    int currentPage = stevec;
-    interrupts();
+    /* meni ni aktiven: navigacija strani z Bounce2 (z debouncingom, brez ISR) */
+    if (nextBtn.pressed())
+    {
+      if (stevec < 4) stevec++; else stevec = 0;
+    }
+    else if (prevBtn.pressed())
+    {
+      if (stevec > 0) stevec--; else stevec = 4;
+    }
 
-    /* menu not active: show countdown / screens */
+    int currentPage = stevec;
+
+    /* menu not active: show screens */
     if (currentPage <= 0)
     {
       mui.gotoForm(1, 0);
       is_redraw = 1;
-      noInterrupts();
       stevec = 1;
-      interrupts();
     } 
     else 
     {
