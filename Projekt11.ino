@@ -25,15 +25,15 @@ volatile int stevec = 1;
 int backLight = 12; // LCD Panel Backlight LED connected to digital pin 10
 int lightLevel = 168;// Initialise light quite dull
 
-char kotel [5];
-char povr_vod [5];
-char zalogovnik [5];
-char dviz_vod [5];
-char sob_temp [5];
-char san_zg [5];
-char san_sp [5];
-char kolektor [5];
-char dimnik [5];
+char kotel[10] = "---";
+char povr_vod[10] = "---";
+char zalogovnik[10] = "---";
+char dviz_vod[10] = "---";
+char sob_temp[10] = "---";
+char san_zg[10] = "---";
+char san_sp[10] = "---";
+char kolektor[10] = "---";
+char dimnik[10] = "---";
 unsigned long previousMillis = 0;
 unsigned long prevsecond=0;
 uint16_t au16data[16];
@@ -86,6 +86,9 @@ pid1_setup();
 pid2_setup();
 adcinit();
 rtd_setup();
+readThermistors();
+RTD();
+temp();
 auto_setup();
 Wire.begin();
 } 
@@ -93,14 +96,13 @@ void loop(void)
 { 
   if ((millis() - lastTime) > timerDelay)
   {
-  RTD(); 
+  RTD();
+  readThermistors();
   //print_temp();
   //Serial.println(stevec);
   //Serial.println(t2);
   //Serial.print(mv1);
   //Serial.println(mv2);
-   sei();
-  ADCSRA |= 1<<ADSC; 
   lastTime = millis();
   }
  

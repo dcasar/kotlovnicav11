@@ -2,14 +2,6 @@
 const char DEGREE_SYMBOL[] = { 0xB0, '\0' };
 
 #define st_vzor 3
-int vzor[st_vzor];
-int vzor1[st_vzor];
-int vzor2[st_vzor];
-int vzor3[st_vzor];
-int vzor4[st_vzor];
-int vzor5[st_vzor];
-int vzor6[st_vzor];
-int vzor7[st_vzor];
 
 void temp1()
 {
@@ -119,36 +111,32 @@ void temp3()
   u8g2.drawUTF8(110, 61, DEGREE_SYMBOL);
   u8g2.drawUTF8(115, 61, "C");
 }
+void formatTemp(float val, char *buf, size_t size)
+{
+  if (size < 8)
+  {
+    if (size > 0) buf[0] = '\0';
+    return;
+  }
+  if (isnan(val) || isinf(val) || val < -999.9f || val > 999.9f)
+  {
+    snprintf(buf, size, "---");
+    return;
+  }
+  dtostrf(val, 3, 1, buf);
+}
+
 void temp()
 {
-  //float t = t1;
-  dtostrf(t1, 3, 1, kotel);
-
-  //float h = t2;
-  dtostrf(t2, 3, 1, povr_vod);
-
-  //float c = t3;
-  dtostrf(t3, 3, 1, zalogovnik);
-
-  //float d = t4;
-  dtostrf(t4, 3, 1, dviz_vod);
-
-  //float e = t5;
-  dtostrf(t5, 3, 1, sob_temp);
-
-  //float f = t6;
-  dtostrf(t6, 3, 1, san_zg);
-
-  //float j = t7;
-  dtostrf(t7, 3, 1, san_sp);
-
-  //float i = t8;
-  dtostrf(t8, 3, 1, kolektor);
-
-    
-  //float g = t9;
-  dtostrf(t9, 3, 1, dimnik);
-
+  formatTemp(t1, kotel, sizeof(kotel));
+  formatTemp(t2, povr_vod, sizeof(povr_vod));
+  formatTemp(t3, zalogovnik, sizeof(zalogovnik));
+  formatTemp(t4, dviz_vod, sizeof(dviz_vod));
+  formatTemp(t5, sob_temp, sizeof(sob_temp));
+  formatTemp(t6, san_zg, sizeof(san_zg));
+  formatTemp(t7, san_sp, sizeof(san_sp));
+  formatTemp(t8, kolektor, sizeof(kolektor));
+  formatTemp(t9, dimnik, sizeof(dimnik));
 }
 void print_temp()
 { 
@@ -174,337 +162,64 @@ void print_temp()
 }
 void adcinit()
 {
-	ADCSRA |= (1<<ADPS2);
-	ADMUX |= (1<<REFS0) | (1<<REFS1);
-	ADCSRA |= (1<<ADIE);
-	ADCSRA |= (1<<ADEN);
+  // AVCC (5V) referenca, kanal 0
+  ADMUX = (1 << REFS0);
+#ifdef MUX5
+  ADCSRB &= ~(1 << MUX5);
+#endif
+  // Prescaler 128 -> 125 kHz ADC takt pri 16 MHz; brez ADC prekinitve (ADIE)
+  ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1) | (1 << ADPS0);
 }
-int adcread(char channel)
+
+int adcread(uint8_t channel)
 {
-	/* set input channel to read */
-	ADMUX = 0x40 | (channel & 0x07);   // 0100 0000 | (channel & 0000 0100)
-	/* Start ADC conversion */
-	ADCSRA |= (1<<ADSC);
-	/* Wait until end of conversion by polling ADC interrupt flag */
-	while (!(ADCSRA & (1<<ADIF)));
-	/* Clear interrupt flag */
-	ADCSRA |= (1<<ADIF);
-	//_delay_ms(1);                      /* Wait a little bit */
-	/* Return ADC word */
+  ADMUX = (1 << REFS0) | (channel & 0x07);
+#ifdef MUX5
+  ADCSRB &= ~(1 << MUX5);
+#endif
+  ADCSRA |= (1 << ADSC);
+  while (ADCSRA & (1 << ADSC)) {}
   return ADCW;
 }
-float getT1()
-{
-  uint8_t i;
-  float pov;
 
-  // take N samples in a row, with a slight delay
-  for (i=0; i< st_vzor; i++) 
+float readThermistor(uint8_t channel)
+{
+  // Prvo branje po preklopu kanala zavržemo za stabilizacijo S/H kondenzatorja
+  adcread(channel);
+
+  uint32_t sum = 0;
+  for (uint8_t i = 0; i < st_vzor; i++)
   {
-  vzor[i] =adcread(0);	
-  
+    sum += adcread(channel);
   }
-  
-  // average all the samples out
-  pov = 0;
-  for (i=0; i< st_vzor; i++) {
-  pov += vzor[i];
-  }
-  pov /= st_vzor;
 
-  pov = 1023 / pov - 1;
-  pov = 10000 / pov;
-
-  float steinhart;
-  steinhart = pov / 10000;     // (R/Ro)
-  steinhart = log(steinhart);                  // ln(R/Ro)
-  steinhart /= 3950;                   // 1/B * ln(R/Ro)
-  steinhart += 1.0 / (25 + 273.15); // + (1/To)
-  steinhart = 1.0 / steinhart;                 // Invert
-  steinhart -= 273.15;   
-
-	return steinhart;
-}
-float getT2()
-{
-  uint8_t i;
-  float pov;
-
-  // take N samples in a row, with a slight delay
-  for (i=0; i< st_vzor; i++) 
+  float pov = (float)sum / st_vzor;
+  if (pov <= 0.5f || pov >= 1022.5f)
   {
-  vzor1[i] =adcread(1);	
-   
+    return NAN;
   }
-  
-  // average all the samples out
-  pov = 0;
-  for (i=0; i< st_vzor; i++) {
-  pov += vzor1[i];
-  }
-  pov /= st_vzor;
 
-  pov = 1023 / pov - 1;
-  pov = 10000 / pov;
-
-  float steinhart;
-  steinhart = pov / 10000;     // (R/Ro)
-  steinhart = log(steinhart);                  // ln(R/Ro)
-  steinhart /= 3950;                   // 1/B * ln(R/Ro)
-  steinhart += 1.0 / (25 + 273.15); // + (1/To)
-  steinhart = 1.0 / steinhart;                 // Invert
-  steinhart -= 273.15;   
-	
-	return steinhart;
-}
-float getT3()
-{
-  uint8_t i;
-  float pov;
-
-  // take N samples in a row, with a slight delay
-  for (i=0; i< st_vzor; i++) 
+  float resistance = 10000.0f / (1023.0f / pov - 1.0f);
+  if (resistance <= 0.0f)
   {
-  vzor2[i] =adcread(2);	
-   
+    return NAN;
   }
-  
-  // average all the samples out
-  pov = 0;
-  for (i=0; i< st_vzor; i++) {
-  pov += vzor2[i];
-  }
-  pov /= st_vzor;
 
-  pov = 1023 / pov - 1;
-  pov = 10000 / pov;
+  float steinhart = log(resistance / 10000.0f);
+  steinhart /= 3950.0f;
+  steinhart += 1.0f / (25.0f + 273.15f);
+  steinhart = 1.0f / steinhart;
+  steinhart -= 273.15f;
 
-  float steinhart;
-  steinhart = pov / 10000;     // (R/Ro)
-  steinhart = log(steinhart);                  // ln(R/Ro)
-  steinhart /= 3950;                   // 1/B * ln(R/Ro)
-  steinhart += 1.0 / (25 + 273.15); // + (1/To)
-  steinhart = 1.0 / steinhart;                 // Invert
-  steinhart -= 273.15;   
-	
-	return steinhart;
+  return steinhart;
 }
-float getT4()
-{
-  uint8_t i;
-  float pov;
 
-  // take N samples in a row, with a slight delay
-  for (i=0; i< st_vzor; i++) 
+void readThermistors()
+{
+  float * const channels[8] = { &t1, &t2, &t3, &t4, &t5, &t6, &t7, &t8 };
+  for (uint8_t ch = 0; ch < 8; ch++)
   {
-  vzor3[i] =adcread(3);	
- 
+    *channels[ch] = readThermistor(ch);
   }
-  
-  // average all the samples out
-  pov = 0;
-  for (i=0; i< st_vzor; i++) {
-  pov += vzor3[i];
-  }
-  pov /= st_vzor;
-
-  pov = 1023 / pov - 1;
-  pov = 10000 / pov;
-
-  float steinhart;
-  steinhart = pov / 10000;     // (R/Ro)
-  steinhart = log(steinhart);                  // ln(R/Ro)
-  steinhart /= 3950;                   // 1/B * ln(R/Ro)
-  steinhart += 1.0 / (25 + 273.15); // + (1/To)
-  steinhart = 1.0 / steinhart;                 // Invert
-  steinhart -= 273.15;   
-	
-	return steinhart ;
-}
-double getT5()
-{
-  uint8_t i;
-  float pov;
-
-  // take N samples in a row, with a slight delay
-  for (i=0; i< st_vzor; i++) 
-  {
-  vzor4[i] =adcread(4);	
-  
-  }
-  
-  // average all the samples out
-  pov = 0;
-  for (i=0; i< st_vzor; i++) {
-  pov += vzor4[i];
-  }
-  pov /= st_vzor;
-
-  pov = 1023 / pov - 1;
-  pov = 10000 / pov;
-
-  float steinhart;
-  steinhart = pov / 10000;     // (R/Ro)
-  steinhart = log(steinhart);                  // ln(R/Ro)
-  steinhart /= 3950;                   // 1/B * ln(R/Ro)
-  steinhart += 1.0 / (25 + 273.15); // + (1/To)
-  steinhart = 1.0 / steinhart;                 // Invert
-  steinhart -= 273.15;   
-	
-	return steinhart;
-}
-float getT6()
-{
-  uint8_t i;
-  float pov;
-
-  // take N samples in a row, with a slight delay
-  for (i=0; i< st_vzor; i++) 
-  {
-  vzor5[i] =adcread(5);	
-  
-  }
-  
-  // average all the samples out
-  pov = 0;
-  for (i=0; i< st_vzor; i++) {
-  pov += vzor5[i];
-  }
-  pov /= st_vzor;
-
-  pov = 1023 / pov - 1;
-  pov = 10000 / pov;
-
-  float steinhart;
-  steinhart = pov / 10000;     // (R/Ro)
-  steinhart = log(steinhart);                  // ln(R/Ro)
-  steinhart /= 3950;                   // 1/B * ln(R/Ro)
-  steinhart += 1.0 / (25 + 273.15); // + (1/To)
-  steinhart = 1.0 / steinhart;                 // Invert
-  steinhart -= 273.15;   
-	
-	return steinhart;
-}
-float getT7()
-{
-  uint8_t i;
-  float pov;
-
-  // take N samples in a row, with a slight delay
-  for (i=0; i< st_vzor; i++) 
-  {
-  vzor6[i] =adcread(6);	
- 
-  }
-  
-  // average all the samples out
-  pov = 0;
-  for (i=0; i< st_vzor; i++) {
-  pov += vzor6[i];
-  }
-  pov /= st_vzor;
-
-  pov = 1023 / pov - 1;
-  pov = 10000 / pov;
-
-  float steinhart;
-  steinhart = pov / 10000;     // (R/Ro)
-  steinhart = log(steinhart);                  // ln(R/Ro)
-  steinhart /= 3950;                   // 1/B * ln(R/Ro)
-  steinhart += 1.0 / (25 + 273.15); // + (1/To)
-  steinhart = 1.0 / steinhart;                 // Invert
-  steinhart -= 273.15;   
-	
-	return steinhart;
-}
-float getT8()
-{
-  uint8_t i;
-  float pov;
-
-  // take N samples in a row, with a slight delay
-  for (i=0; i< st_vzor; i++) 
-  {
-  vzor7[i] =adcread(7);	
-  
-  }
-  
-  // average all the samples out
-  pov = 0;
-  for (i=0; i< st_vzor; i++) {
-  pov += vzor7[i];
-  }
-  pov /= st_vzor;
-
-  pov = 1023 / pov - 1;
-  pov = 10000 / pov;
-
-  float steinhart;
-  steinhart = pov / 10000;     // (R/Ro)
-  steinhart = log(steinhart);                  // ln(R/Ro)
-  steinhart /= 3950;                   // 1/B * ln(R/Ro)
-  steinhart += 1.0 / (25 + 273.15); // + (1/To)
-  steinhart = 1.0 / steinhart;                 // Invert
-  steinhart -= 273.15;   
-	
-	return steinhart;
-}
-ISR(ADC_vect)
-{
-  switch (ADMUX)
- {
-   case 0xC0:
-   t1=getT1();
- 
-   ADMUX = 0xC1;
-   break;
-   
-   case 0xC1:
-   t2=getT2();
-  
-   ADMUX = 0xC2;
-   break;
-   
-   case 0xC2:
-   t3=getT3();
-   
-   ADMUX = 0xC3;
-   break;
-   
-   case 0xC3:
-   t4=getT4();
-    
-   ADMUX = 0xC4;
-   break;
-   
-   case 0xC4:
-   t5=getT5();
-   
-   ADMUX = 0xC5;
-   break;
-   
-   case 0xC5:
-   t6=getT6();
-   
-   ADMUX = 0xC6;
-   break;
-   
-   case 0xC6:
-   t7= getT7();
-   
-   ADMUX = 0xC7;
-   break;
-   
-   case 0xC7:
-   t8=getT8();
-
-   ADMUX = 0xC0;
-   break;
-
-   default:
-   //Default code
-    break;
-  }
- ADCSRA |=( 1<<ADSC);
 }
 
