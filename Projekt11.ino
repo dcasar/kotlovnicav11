@@ -40,8 +40,8 @@ uint16_t au16data[16];
 uint8_t setTemp;
 //nastavitve
 uint8_t sobna = 23;
-uint8_t povrat = 67;
-uint8_t dov_t_dim =230;                    
+uint8_t povrat = 65;
+uint8_t dov_t_dim =205;                    
 uint8_t sanitarna = 45;
 
 uint8_t t_dv_voda = 60;                    
