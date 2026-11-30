@@ -17,7 +17,6 @@ void pid1_setup()
 {
  mv3=1;
  mv4=1;
-  Serial.begin(9600);
   windowStartTime1 = millis();
   Setpoint1 = t_dv_voda;
   myPID1.SetOutputLimits(0,WindowSize1);

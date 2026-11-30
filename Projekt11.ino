@@ -22,7 +22,7 @@ float t1,t2,t3,t4,t5,t6,t7,t8,t9;
 unsigned long t10;
 time_t t;
 int stevec = 1;
-int backLight = 12; // LCD Panel Backlight LED connected to digital pin 10
+int backLight = 12; // LCD Panel Backlight LED connected to digital pin 12
 int lightLevel = 168;// Initialise light quite dull
 
 char kotel[10] = "---";

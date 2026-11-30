@@ -17,7 +17,6 @@ void pid2_setup()
 {
   S_on =1;
   S_off=1;
-  Serial.begin(9600);
   windowStartTime2 = millis();
   Setpoint2 = dov_t_dim;
   myPID2.SetOutputLimits(0,WindowSize2);

@@ -4,13 +4,12 @@
 char daysOfTheWeek[7][12] = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
 
 void auto_setup() {
-  Serial.begin(9600);
   Wire.begin(); 
 
-
-
 #ifndef ESP8266
-  while (!Serial); // wait for serial port to connect. Needed for native USB
+  // Počakaj max 3 sekunde na serijski monitor (native USB); na Mega brez USB ni potrebno
+  unsigned long _serialWait = millis();
+  while (!Serial && millis() - _serialWait < 3000);
 #endif
 
   if (! rtc.begin()) {
@@ -81,7 +80,7 @@ void dateTime()
     Serial.print(rtc.getTemperature());
     Serial.println(" C");
 
-    Serial.println()*/
-  
+    Serial.println();
+  delay(1000);*/
 }
 

@@ -36,12 +36,7 @@ muif_t muif_list[] =
 
   MUIF_RO("HR", mui_hrule),
   MUIF_U8G2_LABEL(),
-  MUIF_RO("GP",mui_u8g2_goto_data),  
-
-
-  MUIF_RO("HR", mui_hrule),
-  MUIF_U8G2_LABEL(),
-  MUIF_RO("GP",mui_u8g2_goto_data),  
+  MUIF_RO("GP",mui_u8g2_goto_data),
 
   
   MUIF_BUTTON("GC", mui_u8g2_goto_form_w1_pi),
@@ -82,8 +77,7 @@ muif_t muif_list[] =
   MUIF_U8G2_U8_MIN_MAX("IN", &number_input, 1, 3,mui_u8g2_u8_min_max_wm_mud_pi),
   MUIF_LABEL(mui_u8g2_draw_text),
   /* a button for the menu... */
-  MUIF_BUTTON("GO", mui_u8g2_btn_goto_wm_fi),  
-  MUIF_EXECUTE_ON_SELECT_BUTTON("GO", mui_u8g2_btn_goto_wm_fi)  
+  MUIF_BUTTON("GO", mui_u8g2_btn_goto_wm_fi)
 };
 
 fds_t fds_data[] = 

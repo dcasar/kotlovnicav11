@@ -17,7 +17,6 @@ void pid_setup()
 {
   mv1=1;
   mv2=1;
-  Serial.begin(9600);
   windowStartTime = millis();
   Setpoint =povrat;
   myPID.SetOutputLimits(0,WindowSize);

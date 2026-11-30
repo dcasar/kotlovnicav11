@@ -85,7 +85,7 @@ void kotlovnica()
    crp_obt=1;
   }
         // dnevna nocna temperatura
-  if (hour()> 5 && hour() < 24)
+  if (hour()> 5 && hour() < 22)
   {
   setTemp=sobna;
   }
