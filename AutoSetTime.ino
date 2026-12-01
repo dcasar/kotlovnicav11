@@ -1,5 +1,12 @@
+#include <EEPROM.h>
 
+#define RTC_BUILD_MAGIC 0x52544331UL
+#define EEPROM_RTC_ADDR 0
 
+struct RtcBuildStamp {
+  uint32_t magic;
+  uint32_t buildUnixTime;
+};
 
 char daysOfTheWeek[7][12] = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
 
@@ -18,18 +25,28 @@ void auto_setup() {
     while (1) delay(10);
   }
 
-  if (rtc.lostPower()) {
-    Serial.println("RTC lost power, let's set the time!");
-    // When time needs to be set on a new device, or after a power loss, the
-    // following line sets the RTC to the date & time this sketch was compiled
-    rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));
-    // This line sets the RTC with an explicit date & time, for example to set
-    // January 21, 2014 at 3am you would call:
-    // rtc.adjust(DateTime(2014, 1, 21, 3, 0, 0));
+  DateTime compiled(F(__DATE__), F(__TIME__));
+  uint32_t buildTime = compiled.unixtime();
+
+  RtcBuildStamp stamp;
+  EEPROM.get(EEPROM_RTC_ADDR, stamp);
+
+  bool isNewBuild = (stamp.magic != RTC_BUILD_MAGIC) || (stamp.buildUnixTime != buildTime);
+
+  if (rtc.lostPower() || isNewBuild) {
+    if (rtc.lostPower()) {
+      Serial.println("RTC lost power, let's set the time!");
+    } else {
+      Serial.println("New upload detected, updating RTC time!");
+    }
+    // Nastavi RTC na datum in uro prevajanja kode
+    rtc.adjust(compiled);
+    stamp.magic = RTC_BUILD_MAGIC;
+    stamp.buildUnixTime = buildTime;
+    EEPROM.put(EEPROM_RTC_ADDR, stamp);
   }
 
-  // Za ročno ponastavitev ure ob nalaganju odkomentiraj spodnjo vrstico:
-  // rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));
+  // Za ročno nastavitev točno določene ure odkomentiraj spodnjo vrstico:
   // rtc.adjust(DateTime(2014, 1, 21, 3, 0, 0));
 }
 
@@ -37,7 +54,7 @@ void dateTime()
 {
     DateTime now = rtc.now();
     t10=now.unixtime();
-    /*
+   
     Serial.print(now.year(), DEC);
     Serial.print('/');
     Serial.print(now.month(), DEC);
@@ -53,6 +70,8 @@ void dateTime()
     Serial.print(now.second(), DEC);
     Serial.println();
     
+  /*
+     
     Serial.print(" since midnight 1/1/1970 = ");
     Serial.print(now.unixtime());
     Serial.print("s = ");
@@ -81,6 +100,6 @@ void dateTime()
     Serial.println(" C");
 
     Serial.println();
-  delay(1000);*/
+ */
 }
 
