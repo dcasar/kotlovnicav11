@@ -44,7 +44,7 @@ muif_t muif_list[] =
   /* nastavitve*/
   MUIF_U8G2_U8_MIN_MAX("NV", &sobna, 15, 30, mui_u8g2_u8_min_max_wm_mud_pi),        
   MUIF_U8G2_U8_MIN_MAX ("NZ", &povrat, 50, 80, mui_u8g2_u8_min_max_wm_mud_pi),
-  MUIF_U8G2_U8_MIN_MAX_STEP("NU",&bar,40,50, 1,MUI_MMS_SHOW_VALUE, mui_u8g2_u8_bar_wm_mud_pi),
+  MUIF_U8G2_U8_MIN_MAX_STEP("NU",&bar,30,50, 1,MUI_MMS_SHOW_VALUE, mui_u8g2_u8_bar_wm_mud_pi),
   MUIF_U8G2_U8_MIN_MAX ("NA", &sanitarna, 30, 80, mui_u8g2_u8_min_max_wm_mud_pi),
 
   MUIF_U8G2_U8_MIN_MAX ("NB", &t_dv_voda, 40, 80, mui_u8g2_u8_min_max_wm_mud_pi),
@@ -70,6 +70,7 @@ muif_t muif_list[] =
   MUIF_U8G2_U8_MIN_MAX ("MZ", &mv2, 0, 1, mui_u8g2_u8_min_max_wm_mud_pi),
   MUIF_U8G2_U8_MIN_MAX ("MU", &mv3, 0, 1, mui_u8g2_u8_min_max_wm_mud_pi),            
   MUIF_U8G2_U8_MIN_MAX ("MA", &mv4, 0, 1, mui_u8g2_u8_min_max_wm_mud_pi), 
+  MUIF_U8G2_U8_MIN_MAX ("RM", &rocniNacin, 0, 1, mui_u8g2_u8_min_max_wm_mud_pi),
    /* normal text style */
   MUIF_U8G2_FONT_STYLE(0, u8g2_font_helvR08_tr),
   MUIF_VARIABLE("LV",&exit_code,mui_u8g2_btn_exit_wm_fi),
@@ -85,6 +86,7 @@ MUI_FORM(1)
 MUI_STYLE(1)
 MUI_LABEL(5, 8, "Kotlovnica")
 MUI_STYLE(0)
+MUI_LABEL(68, 8, "Roc:")
 MUI_XY("HR", 0,11)
 MUI_DATA("GP", 
 MUI_10 "Nastavitve1|"
@@ -98,6 +100,7 @@ MUI_XYA("GC", 5, 24, 0)
 MUI_XYA("GC", 5, 36, 1)
 MUI_XYA("GC", 5, 48, 2)
 MUI_XYA("GC", 5, 60, 3)
+MUI_XY("RM", 95, 8)
 
 
 MUI_FORM(10)
@@ -256,6 +259,7 @@ void ris()
   static uint8_t prevBar = 255;
   static uint8_t prevBar1 = 255;
   static uint8_t prevBar2 = 255;
+  static uint8_t prevRocniUi = 0;
 
   if (prevBar == 255)
   {
@@ -270,6 +274,18 @@ void ris()
   if ( mui.isFormActive() )
   {
     handle_events();
+
+    if (rocniNacin != prevRocniUi)
+    {
+      if (rocniNacin == 1)
+      {
+        bar1 = constrain(ventilator / 5, 16, 40);
+        prevBar1 = bar1;
+        bar2 = constrain(P1 / 5, 1, 49);
+        prevBar2 = bar2;
+      }
+      prevRocniUi = rocniNacin;
+    }
 
     if (bar != prevBar)
     {

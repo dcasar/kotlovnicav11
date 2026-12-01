@@ -54,7 +54,7 @@ void dateTime()
 {
     DateTime now = rtc.now();
     t10=now.unixtime();
-   
+   /*
     Serial.print(now.year(), DEC);
     Serial.print('/');
     Serial.print(now.month(), DEC);
@@ -68,10 +68,10 @@ void dateTime()
     Serial.print(now.minute(), DEC);
     Serial.print(':');
     Serial.print(now.second(), DEC);
-    Serial.println();
+    Serial.println(); */
     
-  /*
-     
+  
+   /*  
     Serial.print(" since midnight 1/1/1970 = ");
     Serial.print(now.unixtime());
     Serial.print("s = ");

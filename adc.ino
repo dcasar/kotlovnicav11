@@ -3,12 +3,10 @@ const char DEGREE_SYMBOL[] = { 0xB0, '\0' };
 
 #define st_vzor 3
 
-void temp1()
+void drawTempHeader()
 {
   time_t t = t10;  //unix timestamp
   setTime(t);
-  //u8g2.clearBuffer();          // clear the internal memory
-  //u8g2.setFont(u8g2_font_profont15_tf);   // choose a suitable font
 
   u8g2.drawFrame(0,0,128,16);         
   u8g2.drawFrame(0,16,128,16); 
@@ -23,6 +21,17 @@ void temp1()
   u8g2.print(minute(), DEC);
   u8g2.print(':');
   u8g2.print(second(), DEC);
+
+  if (rocniNacin)
+  {
+    u8g2.setCursor(102, 13);
+    u8g2.print("MAN");
+  }
+}
+
+void temp1()
+{
+  drawTempHeader();
 
   u8g2.drawStr( 5, 29, "Kotel:");   
   u8g2.drawStr( 78, 29, kotel);   
@@ -41,24 +50,7 @@ void temp1()
 }
 void temp2()
 {
-  time_t t = t10;  //unix timestamp
-  setTime(t);
- // u8g2.clearBuffer();          // clear the internal memory
-  //u8g2.setFont(u8g2_font_profont15_tf);   // choose a suitable font
-
-  u8g2.drawFrame(0,0,128,16);         
-  u8g2.drawFrame(0,16,128,16); 
-  u8g2.drawFrame(0,32,128,16);         
-  u8g2.drawFrame(0,48,128,16);
-
-  u8g2.setCursor(5,13);    
-  u8g2.print ("Time:"); 
-  u8g2.setCursor(50,13);
-  u8g2.print(hour(), DEC); 
-  u8g2.print(':');
-  u8g2.print(minute(), DEC);
-  u8g2.print(':');
-  u8g2.print(second(), DEC);
+  drawTempHeader();
 
   u8g2.drawStr( 5, 29, "Dviz_vod:");   
   u8g2.drawStr( 78, 29, dviz_vod);   
@@ -77,24 +69,7 @@ void temp2()
 }
 void temp3()
 { 
-  time_t t = t10; //unix timestamp
-  setTime(t);
-  //u8g2.clearBuffer();          // clear the internal memory
-  //u8g2.setFont(u8g2_font_profont15_tf);   // choose a suitable font
-
-  u8g2.drawFrame(0,0,128,16);         
-  u8g2.drawFrame(0,16,128,16); 
-  u8g2.drawFrame(0,32,128,16);         
-  u8g2.drawFrame(0,48,128,16); 
- 
-  u8g2.setCursor(5,13);    
-  u8g2.print ("Time:"); 
-  u8g2.setCursor(50,13);
-  u8g2.print(hour(), DEC); 
-  u8g2.print(':');
-  u8g2.print(minute(), DEC);
-  u8g2.print(':');
-  u8g2.print(second(), DEC);
+  drawTempHeader();
 
   u8g2.drawStr( 5, 29, "San_sp:");   
   u8g2.drawStr( 78, 29, san_sp);   

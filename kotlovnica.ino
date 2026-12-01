@@ -148,32 +148,71 @@ void kotlovnica()
 
 void krmiljenje()
 {
-  // stikalo predgretja (pin 44, aktivno LOW)
-  if (digitalRead(44) == LOW)
+  static uint8_t prevRocni = 0;
+
+  if (rocniNacin == 0)
   {
-    stktOn = true;
+    // Ob vrnitvi iz rocnega v avtomatski nacin osvezimo zacetek casovnih oken PID
+    if (prevRocni != 0)
+    {
+      unsigned long now = millis();
+      windowStartTime = now;
+      windowStartTime1 = now;
+      windowStartTime2 = now;
+    }
+
+    // stikalo predgretja (pin 44, aktivno LOW)
+    if (digitalRead(44) == LOW)
+    {
+      stktOn = true;
+    }
+    else
+    {
+      stktOn = false;
+    }
+
+    // zracna loputa (aktivno LOW = 0)
+    if (stktOn == true || t9 > 60)
+    {
+      zrac_lop = 0;
+    }
+    else
+    {
+      zrac_lop = 1;
+    }
+
+    kotlovnica();
+    MesalniVentil();
+    ogrevanje();
+    Motpogsek();
   }
   else
   {
-    stktOn = false;
+    // Rocni nacin: PID regulatorje postavimo v MANUAL, da ob vrnitvi na AVTO ne skocijo
+    if (myPID.GetMode() == AUTOMATIC)
+    {
+      myPID.SetMode(MANUAL);
+    }
+    if (myPID1.GetMode() == AUTOMATIC)
+    {
+      myPID1.SetMode(MANUAL);
+    }
+    if (myPID2.GetMode() == AUTOMATIC)
+    {
+      myPID2.SetMode(MANUAL);
+    }
+
+    // Varnostna zascita pred pregretjem kotla tudi v rocnem nacinu
+    if (!isnan(t1) && t1 > 90.0f)
+    {
+      crp_rad = 0;
+      crp_san = 0;
+    }
   }
 
-  // zracna loputa (aktivno LOW = 0)
-  if (stktOn == true || t9 > 60)
-  {
-    zrac_lop = 0;
-  }
-  else
-  {
-    zrac_lop = 1;
-  }
+  prevRocni = rocniNacin;
 
-  kotlovnica();
-  MesalniVentil();
-  ogrevanje();
-  Motpogsek();
-
-  // varnostna blokada nasprotnih smeri pogonov
+  // varnostna blokada nasprotnih smeri pogonov (vedno aktivna)
   Mv1();
   Mv2();
   motpog();

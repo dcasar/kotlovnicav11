@@ -70,6 +70,9 @@ uint8_t mv2=1;
 uint8_t mv3=1;
 uint8_t mv4=1;
 
+// Nacin delovanja: 0 = avtomatsko, 1 = rocno preko LCD menija
+uint8_t rocniNacin = 0;
+
  MUIU8G2 mui;
 void setup() 
 {
