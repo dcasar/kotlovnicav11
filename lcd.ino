@@ -203,16 +203,16 @@ uint8_t is_redraw = 1;
 
 void btn_setup()
 {
-selectBtn.attach( SELECT_PIN, INPUT ); 
-selectBtn.interval(5); // debounce interval in milliseconds
+selectBtn.attach( SELECT_PIN, INPUT_PULLUP ); 
+selectBtn.interval(25); // debounce interval in milliseconds
 selectBtn.setPressedState(LOW);  // Indicate which state corresponds to a button press
   
-nextBtn.attach( NEXT_PIN, INPUT ); 
-nextBtn.interval(5); // debounce interval in milliseconds
+nextBtn.attach( NEXT_PIN, INPUT_PULLUP ); 
+nextBtn.interval(25); // debounce interval in milliseconds
 nextBtn.setPressedState(LOW);  // Indicate which state corresponds to a button press
 
-prevBtn.attach( PREV_PIN, INPUT ); 
-prevBtn.interval(5); // debounce interval in milliseconds
+prevBtn.attach( PREV_PIN, INPUT_PULLUP ); 
+prevBtn.interval(25); // debounce interval in milliseconds
 prevBtn.setPressedState(LOW);  // Indicate which state corresponds to a button press
 bar = dov_t_dim / 5;
 bar1 = ventilator / 5;
@@ -236,20 +236,18 @@ void handle_events(void)
   // 0 = not pushed, 1 = pushed  
   if ( selectBtn.pressed() )  
   {
-  mui.sendSelect();
-  is_redraw = 1;  
+    mui.sendSelect();
+    is_redraw = 1;  
   } 
-  else if ( nextBtn.pressed() )   
+  if ( nextBtn.pressed() )   
   {
-  mui.nextField();
-  is_redraw = 1; 
- 
+    mui.nextField();
+    is_redraw = 1; 
   }
-  else if ( prevBtn.pressed() ) 
+  if ( prevBtn.pressed() ) 
   {
-  mui.prevField();
-  is_redraw = 1;
-  
+    mui.prevField();
+    is_redraw = 1;
   }    
 }
 
@@ -260,6 +258,10 @@ void ris()
   static uint8_t prevBar1 = 255;
   static uint8_t prevBar2 = 255;
   static uint8_t prevRocniUi = 0;
+  static int prevPage = -1;
+  static unsigned long prevTime = 0;
+  static uint8_t prevRocniScreen = 255;
+  static bool prevFormActive = false;
 
   if (prevBar == 255)
   {
@@ -317,6 +319,7 @@ void ris()
 
     /* med brskanjem po meniju ohranjamo stevec == 1 */
     stevec = 1;
+    prevFormActive = true;
 
     /* did the user deactivate the menu? If so, start the countdown */
     izpis = number_input;
@@ -328,7 +331,7 @@ void ris()
     {
       if (stevec < 4) stevec++; else stevec = 0;
     }
-    else if (prevBtn.pressed())
+    if (prevBtn.pressed())
     {
       if (stevec > 0) stevec--; else stevec = 4;
     }
@@ -341,20 +344,31 @@ void ris()
       mui.gotoForm(1, 0);
       is_redraw = 1;
       stevec = 1;
+      prevFormActive = true;
     } 
     else 
     {
       izpis = currentPage;
       lightLevel = 168;
-      u8g2.setFont(u8g2_font_helvR08_tf);
-      u8g2.firstPage();
-      do 
+
+      if (lcdForceRedraw || prevFormActive || currentPage != prevPage || t10 != prevTime || rocniNacin != prevRocniScreen)
       {
-        if (currentPage == 1) { temp1(); }
-        else if (currentPage == 2) { temp2(); }
-        else if (currentPage == 3) { temp3(); }
-        else if (currentPage == 4) { ura(); }
-      } while( u8g2.nextPage() ); 
+        u8g2.setFont(u8g2_font_helvR08_tf);
+        u8g2.firstPage();
+        do 
+        {
+          if (currentPage == 1) { temp1(); }
+          else if (currentPage == 2) { temp2(); }
+          else if (currentPage == 3) { temp3(); }
+          else if (currentPage == 4) { ura(); }
+        } while( u8g2.nextPage() ); 
+
+        lcdForceRedraw = false;
+        prevFormActive = false;
+        prevPage = currentPage;
+        prevTime = t10;
+        prevRocniScreen = rocniNacin;
+      }
     }     
   }
 }

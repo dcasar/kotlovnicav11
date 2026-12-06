@@ -7,7 +7,7 @@
 #include <RTClib.h>
 RTC_DS3231 rtc;
 
-U8G2_ST7920_128X64_1_8080 u8g2(U8G2_R0, 8, 9, 10, 11, 4, 5, 6, 7, /*enable=*/ 22 /* 22 */, /*cs=*/ U8X8_PIN_NONE, /*dc/rs=*/ 23 /* 24 */, /*reset=*/ 24 /* 25 */);	// Remember to set R/W to 0
+U8G2_ST7920_128X64_F_8080 u8g2(U8G2_R0, 8, 9, 10, 11, 4, 5, 6, 7, /*enable=*/ 22 /* 22 */, /*cs=*/ U8X8_PIN_NONE, /*dc/rs=*/ 23 /* 24 */, /*reset=*/ 24 /* 25 */);	// Remember to set R/W to 0
 // End of constructor list
 
 #include <PID_v1.h>
@@ -41,7 +41,7 @@ uint8_t setTemp;
 //nastavitve
 uint8_t sobna = 23;
 uint8_t povrat = 65;
-uint8_t dov_t_dim =205;                    
+uint8_t dov_t_dim =200;                    
 uint8_t sanitarna = 45;
 
 uint8_t t_dv_voda = 60;                    
@@ -72,6 +72,7 @@ uint8_t mv4=1;
 
 // Nacin delovanja: 0 = avtomatsko, 1 = rocno preko LCD menija
 uint8_t rocniNacin = 0;
+bool lcdForceRedraw = true;
 
  MUIU8G2 mui;
 void setup() 
@@ -100,6 +101,7 @@ void loop(void)
   RTD();
   readThermistors();
   temp();
+  lcdForceRedraw = true;
   //print_temp();
   //Serial.println(stevec);
   //Serial.println(t2);

@@ -47,11 +47,20 @@ void auto_setup() {
   }
 
   // Za ročno nastavitev točno določene ure odkomentiraj spodnjo vrstico:
-  // rtc.adjust(DateTime(2014, 1, 21, 3, 0, 0));
+  // rtc.adjust(DateTime(2026, 12, 6, 8, 12, 0));
 }
 
 void dateTime() 
 {
+    static unsigned long lastRtcRead = 0;
+    static bool rtcInitialized = false;
+    unsigned long nowMs = millis();
+    if (rtcInitialized && (nowMs - lastRtcRead < 250)) {
+        return;
+    }
+    lastRtcRead = nowMs;
+    rtcInitialized = true;
+
     DateTime now = rtc.now();
     t10=now.unixtime();
    /*
