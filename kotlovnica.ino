@@ -6,6 +6,60 @@
 int m=0;
 int k=0;
 
+void izracunajP1()
+{
+  const float P1_DEADBAND = 1.5f;             // mrtvi pas [°C]
+  const unsigned long P1_MOVE_INTERVAL = 10000UL; // premor med premiki [ms]
+
+  static uint8_t lastMode = 255; // 0 = zaprto, 1 = dimnik (t9), 2 = kotel (t1)
+  static float lastRefTemp = NAN;
+  static unsigned long lastMoveMs = 0;
+
+  uint8_t mode = 0;
+  float curTemp = NAN;
+  float minT = 0.0f;
+  float maxT = 1.0f;
+
+  if (stktOn == true && zrac_lop == 0 && !isnan(t9))
+  {
+    mode = 1;
+    curTemp = t9;
+    minT = 100.0f;
+    maxT = 150.0f;
+  }
+  else if (stktOn == false && zrac_lop == 0 && !isnan(t1))
+  {
+    mode = 2;
+    curTemp = t1;
+    minT = 70.0f;
+    maxT = 80.0f;
+  }
+
+  if (mode == 0)
+  {
+    P1 = 0;
+    lastMode = 0;
+    lastRefTemp = NAN;
+    return;
+  }
+
+  unsigned long nowMs = millis();
+  bool modeChanged = (mode != lastMode);
+  bool deadbandExceeded = isnan(lastRefTemp) || (fabs(curTemp - lastRefTemp) >= P1_DEADBAND);
+  bool atEdgeAndNotTarget = (curTemp <= minT && P1 != 250) || (curTemp >= maxT && P1 != 0);
+  bool timeElapsed = (nowMs - lastMoveMs) >= P1_MOVE_INTERVAL;
+
+  if (modeChanged || (timeElapsed && (deadbandExceeded || atEdgeAndNotTarget)))
+  {
+    float clamped = constrain(curTemp, minT, maxT);
+    float ratio = (maxT - clamped) / (maxT - minT);
+    P1 = (uint8_t)(ratio * 250.0f + 0.5f);
+    lastRefTemp = clamped;
+    lastMoveMs = nowMs;
+    lastMode = mode;
+  }
+}
+
 void kotlovnica()
 { 
   time_t t = t10;  //unix timestamp
@@ -106,25 +160,8 @@ void kotlovnica()
   {
   crp_san=1;
   }
-      //Motorni pogon peč1
-  if(stktOn == true && zrac_lop== 0 && !isnan(t9))
-  {
-  m=t9;
-  if(m<100){m=100;}
-  if(m>150){m=150;}
-  P1=map(m,100,150,250,0);
-  } 
-  else if(stktOn == false && zrac_lop== 0  )
-  {
-  k=t1;
-  if(k<70) { k=70;}
-  if(k>=80) { k=80;}
-  P1=map(k,70,80,250,0 );
-  }
-  else
-  {
-    P1 = 0; 
-  }
+  //Motorni pogon peč1
+  izracunajP1();
   //Mešalni ventil dimniške tuljave pin 42
   if(zrac_lop == 0 && t1>70 )
   {
